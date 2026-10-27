@@ -181,3 +181,15 @@ export const getMenuGroupLabel = (menuId: string): string | undefined =>
       (isMenuLevel(menuId, section.level) ||
         section.menuItems?.some((group) => group.some((item) => isMenuLevel(menuId, item.level))))
   )?.[0].label
+
+// the top bar and pages without a sidebar have no menu id, so they find the group by its links
+export const getMenuGroupLabelByPath = (pathname: string): string | undefined =>
+  GLOBAL_MENU_ITEMS.find(
+    ([section]) =>
+      section.enabled !== false &&
+      [section.href, ...(section.menuItems?.flat().map((item) => item.href) ?? [])].some(
+        (href) =>
+          !!href &&
+          (pathname === href || pathname.startsWith(`${href}/`) || href.startsWith(`${pathname}/`))
+      )
+  )?.[0].label
